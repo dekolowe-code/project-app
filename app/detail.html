@@ -218,6 +218,7 @@
     scroll-snap-align: start;
     box-shadow: var(--shadow);
     border: 4px solid var(--paper);
+    cursor: pointer;
   }
   
   .screenshot-wrapper.landscape {
@@ -250,6 +251,47 @@
   }
   .not-found h1 { font-size: 3rem; margin-bottom: 10px; }
   .not-found p { font-size: 1.2rem; color: var(--ink-soft); margin-bottom: 30px; }
+  
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(27, 21, 48, 0.95);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(5px);
+  }
+  .lightbox.show {
+    display: flex;
+    opacity: 1;
+  }
+  .lightbox img {
+    max-width: 90%;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+  }
+  .lightbox.show img {
+    transform: scale(1);
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+    line-height: 1;
+    z-index: 1001;
+    user-select: none;
+  }
   
   /* ---------- RICH FOOTER ---------- */
   .rich-footer {
@@ -289,7 +331,8 @@
     .footer-grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 500px){
-    .footer-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+    .contact-btn { display: flex; justify-content: center; width: 100%; box-sizing: border-box; }
   }
   
   @keyframes morph{
@@ -341,6 +384,11 @@
   <h1>Oops ! 🙈</h1>
   <p>L'application que vous cherchez n'existe pas ou a été supprimée.</p>
   <a class="nav-cta" href="../index.html">← Retour à l'accueil</a>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-close" id="lightboxClose">&times;</div>
+  <img id="lightboxImg" src="" alt="Capture d'écran en grand">
 </div>
 
 <div class="toast" id="toast"><span class="dot"></span> <span id="toastText">Téléchargement lancé</span></div>
@@ -420,6 +468,30 @@
         wrap.innerHTML = `<img src="../${src}" alt="Screenshot de ${app.name}" loading="lazy">`;
         screenshotsContainer.appendChild(wrap);
       });
+      
+      // Lightbox logic
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      
+      screenshotsContainer.addEventListener('click', (e) => {
+        if (e.target.tagName === 'IMG') {
+          lightboxImg.src = e.target.src;
+          lightbox.style.display = 'flex';
+          setTimeout(() => lightbox.classList.add('show'), 10);
+        }
+      });
+      
+      const closeLightbox = () => {
+        lightbox.classList.remove('show');
+        setTimeout(() => lightbox.style.display = 'none', 300);
+      };
+      
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      
     } else {
       screenshotsContainer.innerHTML = '<p style="color:var(--ink-soft); padding:20px;">Aucune capture d\'écran disponible pour le moment.</p>';
     }

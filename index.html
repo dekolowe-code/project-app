@@ -325,7 +325,12 @@
     .shelf{height:280px; order:-1;}
     .blob{transform:scale(.78);}
     nav.links{display:none;}
-    .strip-inner{grid-template-columns:1fr;}
+    .strip-inner{grid-template-columns:1fr; gap:30px;}
+  }
+  @media (max-width: 500px){
+    .strip-stats { grid-template-columns: 1fr; gap: 12px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+    .contact-btn { display: flex; justify-content: center; width: 100%; box-sizing: border-box; }
   }
 </style>
 </head>
