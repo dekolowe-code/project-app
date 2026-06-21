@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_model.dart';
 
 const String _kProfileCacheKey = 'cached_user_profile';
+
+/// Set to true in main() when the app was opened by a deep link (email confirmation).
+bool isDeepLinkLaunch = false;
 
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
   return Supabase.instance.client;
@@ -21,12 +25,28 @@ final currentUserProvider = StateNotifierProvider<AuthNotifier, AsyncValue<UserP
 
 class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
   final Ref _ref;
+  StreamSubscription<AuthState>? _authSubscription;
 
   AuthNotifier(this._ref) : super(const AsyncValue.loading()) {
     _init();
+    _authSubscription = _client.auth.onAuthStateChange.listen(_onAuthStateChanged);
   }
 
   SupabaseClient get _client => _ref.read(supabaseClientProvider);
+
+  void _onAuthStateChanged(AuthState authState) {
+    if (authState.event == AuthChangeEvent.signedIn && authState.session != null) {
+      _loadUserProfile(authState.session!.user.id);
+    } else if (authState.event == AuthChangeEvent.signedOut) {
+      _clearUser();
+    }
+  }
+
+  Future<void> _clearUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kProfileCacheKey);
+    state = const AsyncValue.data(null);
+  }
 
   Future<void> _init() async {
     try {
@@ -50,6 +70,12 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
         state = AsyncValue.error(e, stack);
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadUserProfile(String userId) async {
@@ -97,17 +123,22 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
     }
   }
 
-  Future<void> signUpWithEmail(String email, String password, String displayName) async {
+  Future<bool> signUpWithEmail(String email, String password, String displayName) async {
     state = const AsyncValue.loading();
     try {
       final response = await _client.auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: 'io.supabase.bibliohaiti://login-callback',
         data: {'display_name': displayName},
       );
 
-      if (response.user != null) {
+      if (response.session != null) {
         await _loadUserProfile(response.user!.id);
+        return false;
+      } else {
+        state = const AsyncValue.data(null);
+        return true;
       }
     } catch (e) {
       state = const AsyncValue.data(null);

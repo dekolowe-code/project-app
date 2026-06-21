@@ -54,18 +54,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      await ref.read(currentUserProvider.notifier).signUpWithEmail(
+      final needsConfirmation = await ref.read(currentUserProvider.notifier).signUpWithEmail(
             _emailController.text.trim(),
             _passwordController.text,
             _nameController.text.trim(),
           );
 
       if (mounted) {
-        context.go('/home');
+        if (needsConfirmation) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Compte créé avec succès ! Veuillez vérifier votre boîte email pour confirmer votre inscription.'),
+              backgroundColor: AppColors.success,
+              duration: Duration(seconds: 5),
+            ),
+          );
+          context.go('/login');
+        } else {
+          context.go('/home');
+        }
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Erreur lors de l\'inscription. Veuillez réessayer.';
+        _errorMessage = e.toString().replaceAll('Exception: ', '');
       });
     } finally {
       if (mounted) {
