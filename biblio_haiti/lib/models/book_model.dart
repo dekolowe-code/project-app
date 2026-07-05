@@ -17,6 +17,7 @@ class Book {
   final String? language;
   final String? fileType;
   final String? fileUrl;
+  final String? externalUrl;
   final bool isRecommended;
   final DateTime? publishedDate;
   final DateTime? addedDate;
@@ -40,6 +41,7 @@ class Book {
     this.language,
     this.fileType,
     this.fileUrl,
+    this.externalUrl,
     this.isRecommended = false,
     this.publishedDate,
     this.addedDate,
@@ -68,6 +70,7 @@ class Book {
     String? language,
     String? fileType,
     String? fileUrl,
+    String? externalUrl,
     bool? isRecommended,
     DateTime? publishedDate,
     DateTime? addedDate,
@@ -91,6 +94,7 @@ class Book {
       language: language ?? this.language,
       fileType: fileType ?? this.fileType,
       fileUrl: fileUrl ?? this.fileUrl,
+      externalUrl: externalUrl ?? this.externalUrl,
       isRecommended: isRecommended ?? this.isRecommended,
       publishedDate: publishedDate ?? this.publishedDate,
       addedDate: addedDate ?? this.addedDate,
@@ -117,6 +121,7 @@ class Book {
       'language': language,
       'file_type': fileType,
       'file_url': fileUrl,
+      'external_url': externalUrl,
       'is_recommended': isRecommended,
       'published_date': publishedDate?.toIso8601String(),
       'added_date': addedDate?.toIso8601String(),
@@ -143,6 +148,7 @@ class Book {
       language: json['language'] as String?,
       fileType: json['file_type'] as String?,
       fileUrl: json['file_url'] as String?,
+      externalUrl: json['external_url'] as String?,
       isRecommended: json['is_recommended'] as bool? ?? false,
       publishedDate: json['published_date'] != null
           ? DateTime.tryParse(json['published_date'] as String)

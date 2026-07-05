@@ -88,4 +88,6 @@ class RoutePaths {
   static const String admin = '/admin';
   static const String activity = '/activity';
   static const String aiChat = '/ai-chat';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetPassword = '/reset-password';
 }

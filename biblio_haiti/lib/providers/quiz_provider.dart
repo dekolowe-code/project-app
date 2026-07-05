@@ -160,8 +160,6 @@ class QuizStateNotifier extends StateNotifier<QuizState> {
         isCorrect: false,
         timeRemaining: 15,
       );
-    } else {
-      completeQuiz();
     }
   }
 
@@ -169,14 +167,14 @@ class QuizStateNotifier extends StateNotifier<QuizState> {
     state = state.copyWith(timeRemaining: remaining);
   }
 
-  void completeQuiz() {
+  Future<Map<String, dynamic>> completeQuiz() async {
     state = state.copyWith(isCompleted: true);
-    _saveResult();
+    return _saveResult();
   }
 
-  Future<void> _saveResult() async {
+  Future<Map<String, dynamic>> _saveResult() async {
     final user = _ref.read(currentUserProvider).value;
-    if (user == null) return;
+    if (user == null) return {'success': false, 'starsAwarded': 0};
 
     final client = _ref.read(supabaseClientProvider);
     final now = DateTime.now();
@@ -184,15 +182,16 @@ class QuizStateNotifier extends StateNotifier<QuizState> {
     final difficulty = state.questions.isNotEmpty ? state.questions.first.difficulty : 'facile';
 
     try {
-      final alreadyPassed = await client
+      final existingResults = await client
           .from('quiz_results')
           .select('id')
           .eq('user_id', user.id)
           .eq('difficulty', difficulty)
           .gte('correct_answers', (state.questions.length * 0.6).ceil())
-          .maybeSingle();
+          .limit(1);
 
-      final starsToAward = (alreadyPassed != null) ? 0 : state.starsEarned;
+      final alreadyPassed = (existingResults as List).isNotEmpty;
+      final starsToAward = alreadyPassed ? 0 : state.starsEarned;
 
       await client.from('quiz_results').insert({
         'user_id': user.id,
@@ -215,9 +214,15 @@ class QuizStateNotifier extends StateNotifier<QuizState> {
         'quizzes_taken': user.quizzesTaken + 1,
       });
 
-      state = state.copyWith(isCompleted: true);
+      return {
+        'success': true,
+        'alreadyPassed': alreadyPassed,
+        'starsAwarded': starsToAward,
+        'passed': passed,
+      };
     } catch (e) {
       debugPrint('Error saving quiz result: $e');
+      return {'success': false, 'starsAwarded': 0, 'error': e.toString()};
     }
   }
 

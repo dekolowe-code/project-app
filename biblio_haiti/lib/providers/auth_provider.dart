@@ -7,9 +7,6 @@ import '../models/user_model.dart';
 
 const String _kProfileCacheKey = 'cached_user_profile';
 
-/// Set to true in main() when the app was opened by a deep link (email confirmation).
-bool isDeepLinkLaunch = false;
-
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
   return Supabase.instance.client;
 });
@@ -22,6 +19,8 @@ final authStateProvider = StreamProvider<AuthState>((ref) {
 final currentUserProvider = StateNotifierProvider<AuthNotifier, AsyncValue<UserProfile?>>((ref) {
   return AuthNotifier(ref);
 });
+
+final passwordRecoveryProvider = StateProvider<bool>((ref) => false);
 
 class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
   final Ref _ref;
@@ -39,6 +38,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
       _loadUserProfile(authState.session!.user.id);
     } else if (authState.event == AuthChangeEvent.signedOut) {
       _clearUser();
+    } else if (authState.event == AuthChangeEvent.passwordRecovery) {
+      _ref.read(passwordRecoveryProvider.notifier).state = true;
     }
   }
 
@@ -149,6 +150,18 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
     }
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'io.supabase.bibliohaiti://login-callback',
+    );
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
+    state = const AsyncValue.data(null);
+  }
+
   Future<void> signOut() async {
     try {
       await _client.auth.signOut();
@@ -219,7 +232,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
 
       await _client.rpc(
         'decrement_stars',
-        params: {'user_id': currentUser.id, 'amount': amount},
+        params: {'p_user_id': currentUser.id, 'p_amount': amount},
       );
 
       await _client.from('purchases').insert({

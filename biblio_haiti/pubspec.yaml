@@ -35,6 +35,9 @@ dependencies:
   dio: ^5.9.2
   flutter_dotenv: ^6.0.1
   app_links: ^7.0.0
+  archive: ^3.6.1
+  xml: ^6.5.0
+  collection: ^1.18.0
 
 
 dev_dependencies:

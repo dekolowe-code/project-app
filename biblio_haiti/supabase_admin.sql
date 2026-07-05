@@ -15,6 +15,7 @@ ALTER TABLE public.books ADD COLUMN IF NOT EXISTS file_size BIGINT;
 ALTER TABLE public.books ADD COLUMN IF NOT EXISTS isbn TEXT;
 ALTER TABLE public.books ADD COLUMN IF NOT EXISTS publisher TEXT;
 ALTER TABLE public.books ADD COLUMN IF NOT EXISTS added_by UUID REFERENCES auth.users(id);
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS external_url TEXT;
 
 -- ============================================================
 -- 2. Supprimer les données de test (optionnel, décommentez si besoin)

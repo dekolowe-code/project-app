@@ -81,6 +81,7 @@ class AdminNotifier {
     bool isRecommended = false,
     String? isbn,
     String? publisher,
+    String? externalUrl,
   }) async {
     String? coverUrl;
     String? fileUrl;
@@ -111,8 +112,9 @@ class AdminNotifier {
       'language': language,
       'is_recommended': isRecommended,
       'file_url': fileUrl,
-      'file_type': fileType,
+      'file_type': externalUrl != null ? 'url' : fileType,
       'file_size': fileSize,
+      'external_url': externalUrl,
       'isbn': isbn,
       'publisher': publisher,
       'added_by': user?.id,
@@ -187,6 +189,29 @@ class AdminNotifier {
 
   Future<void> toggleQuiz(String quizId, bool isActive) async {
     await _client.from('quizzes').update({'is_active': isActive}).eq('id', quizId);
+  }
+
+  Future<void> createQuizFromJson(Map<String, dynamic> json) async {
+    final quizId = await createQuiz(
+      title: json['title'] as String,
+      description: json['description'] as String?,
+      difficulty: json['difficulty'] as String? ?? 'facile',
+      starsReward: json['starsReward'] as int? ?? 25,
+    );
+
+    final questions = json['questions'] as List<dynamic>? ?? [];
+    for (final q in questions) {
+      await addQuizQuestion(
+        question: q['question'] as String,
+        options: (q['options'] as List<dynamic>).cast<String>(),
+        correctIndex: q['correctIndex'] as int,
+        category: q['category'] as String? ?? 'Culture',
+        difficulty: json['difficulty'] as String? ?? 'facile',
+        explanation: q['explanation'] as String?,
+        points: q['points'] as int? ?? 10,
+        quizId: quizId,
+      );
+    }
   }
 
   Future<void> updateQuizQuestion(String questionId, Map<String, dynamic> updates) async {

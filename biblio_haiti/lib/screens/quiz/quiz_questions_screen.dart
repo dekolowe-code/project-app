@@ -98,14 +98,35 @@ class _QuizQuestionsScreenState extends ConsumerState<QuizQuestionsScreen> {
     _startTimer();
   }
 
-  void _finishQuiz() {
-    ref.read(quizStateProvider.notifier).completeQuiz();
+  Future<void> _finishQuiz() async {
+    final notifier = ref.read(quizStateProvider.notifier);
+    final result = await notifier.completeQuiz();
+
+    if (!mounted) return;
+
+    if (result['alreadyPassed'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Quiz déjà réussi ! Aucune étoile gagnée cette fois.'),
+          backgroundColor: AppColors.info,
+        ),
+      );
+    } else if (result['starsAwarded'] as int > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('+${result['starsAwarded']} étoiles gagnées !'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    }
+
     final quizState = ref.read(quizStateProvider);
     context.go('/quiz/result', extra: {
       'score': quizState.score,
       'totalQuestions': quizState.questions.length,
       'correctAnswers': quizState.correctAnswers,
       'starsEarned': quizState.starsEarned,
+      'alreadyPassed': result['alreadyPassed'],
     });
   }
 

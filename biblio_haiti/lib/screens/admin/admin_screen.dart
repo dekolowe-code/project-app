@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/theme.dart';
 import '../../core/constants.dart';
 import '../../providers/admin_provider.dart';
+import '../../providers/book_provider.dart';
 import '../../providers/quiz_provider.dart';
+import '../../services/cache_service.dart';
 import '../../models/book_model.dart';
 import '../../models/quiz_model.dart';
 
@@ -252,6 +255,8 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
   final _pagesCtrl = TextEditingController(text: '0');
   final _isbnCtrl = TextEditingController();
   final _publisherCtrl = TextEditingController();
+  final _externalUrlCtrl = TextEditingController();
+  final _starCostCtrl = TextEditingController();
 
   String _categoryId = 'romans';
   String _categoryName = 'Romans';
@@ -260,6 +265,7 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
   bool _isFree = true;
   bool _isRecommended = false;
   bool _isLoading = false;
+  bool _useUrl = false;
 
   File? _coverImage;
   File? _bookFile;
@@ -274,6 +280,8 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
     _pagesCtrl.dispose();
     _isbnCtrl.dispose();
     _publisherCtrl.dispose();
+    _externalUrlCtrl.dispose();
+    _starCostCtrl.dispose();
     super.dispose();
   }
 
@@ -298,9 +306,18 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (_useUrl && _externalUrlCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Entrez une URL pour le livre en ligne'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
+      final starCost = _isPremium ? int.tryParse(_starCostCtrl.text) ?? 10 : null;
+
       await ref.read(adminProvider).addBook(
         title: _titleCtrl.text.trim(),
         author: _authorCtrl.text.trim(),
@@ -309,17 +326,25 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
         categoryName: _categoryName,
         totalPages: int.tryParse(_pagesCtrl.text) ?? 0,
         coverImage: _coverImage,
-        bookFile: _bookFile,
-        fileType: _bookFile != null ? _fileType : null,
+        bookFile: _useUrl ? null : _bookFile,
+        fileType: _useUrl ? null : (_bookFile != null ? _fileType : null),
         isPremium: _isPremium,
-        isFree: _isFree,
+        isFree: _isPremium ? false : _isFree,
+        starCost: starCost,
         isRecommended: _isRecommended,
         isbn: _isbnCtrl.text.isNotEmpty ? _isbnCtrl.text.trim() : null,
         publisher: _publisherCtrl.text.isNotEmpty ? _publisherCtrl.text.trim() : null,
+        externalUrl: _useUrl ? _externalUrlCtrl.text.trim() : null,
       );
 
       if (mounted) {
         ref.invalidate(adminBooksProvider);
+        ref.invalidate(allBooksProvider);
+        ref.invalidate(recommendedBooksProvider);
+        final cache = CacheService();
+        await cache.clear(kCacheBooksAll);
+        await cache.clear(kCacheBooksRecommended);
+        if (!mounted) return;
         final messenger = ScaffoldMessenger.of(context);
         Navigator.pop(context);
         messenger.showSnackBar(
@@ -396,10 +421,23 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
                     ],
                     onChanged: (v) { if (v != null) setState(() => _fileType = v); },
                   ),
-                  const SizedBox(height: 20),
-                  _filePicker('Couverture', _coverImage?.path ?? 'Aucun fichier sélectionné', _pickCover),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(child: _radioTile('Fichier', !_useUrl, () => setState(() => _useUrl = false))),
+                      const SizedBox(width: 12),
+                      Expanded(child: _radioTile('URL', _useUrl, () => setState(() => _useUrl = true))),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (_useUrl)
+                    _field('URL du livre en ligne', _externalUrlCtrl, keyboard: TextInputType.url)
+                  else ...[
+                    _filePicker('Fichier livre (PDF/EPUB)', _bookFile?.path ?? 'Aucun fichier sélectionné', _pickFile),
+                    const SizedBox(height: 12),
+                  ],
                   const SizedBox(height: 12),
-                  _filePicker('Fichier livre (PDF/EPUB)', _bookFile?.path ?? 'Aucun fichier sélectionné', _pickFile),
+                  _filePicker('Couverture', _coverImage?.path ?? 'Aucun fichier sélectionné', _pickCover),
                   const SizedBox(height: 20),
                   SwitchListTile(
                     title: const Text('Gratuit'),
@@ -413,6 +451,17 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
                     activeColor: AppColors.gold,
                     onChanged: (v) => setState(() => _isPremium = v),
                   ),
+                  if (_isPremium) ...[
+                    const SizedBox(height: 8),
+                    _field('Étoiles requises pour débloquer', _starCostCtrl, keyboard: TextInputType.number),
+                    const SizedBox(height: 4),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Text('Le livre sera verrouillé. Les utilisateurs devront dépenser des étoiles pour y accéder.',
+                        style: TextStyle(color: AppColors.textSecondary.withOpacity(0.7), fontSize: 12),
+                      ),
+                    ),
+                  ],
                   SwitchListTile(
                     title: const Text('Recommandé'),
                     value: _isRecommended,
@@ -474,6 +523,28 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
       fillColor: AppColors.bgSurface,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.gold, width: 1.5)),
+    );
+  }
+
+  Widget _radioTile(String label, bool selected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.gold.withOpacity(0.15) : AppColors.bgSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: selected ? AppColors.gold : AppColors.textSecondary.withOpacity(0.2), width: selected ? 1.5 : 1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: selected ? AppColors.gold : AppColors.textSecondary, size: 18),
+            const SizedBox(width: 8),
+            Text(label, style: TextStyle(color: selected ? AppColors.gold : AppColors.textSecondary, fontWeight: selected ? FontWeight.w600 : FontWeight.normal)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -540,15 +611,33 @@ class _QuizTab extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (e, _) => Center(child: Text('Erreur: $e')),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => const _CreateQuizSheet(),
-        ),
-        backgroundColor: AppColors.gold,
-        child: const Icon(Icons.add, color: AppColors.bgBase),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'import_json_quiz',
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => const _ImportQuizJsonSheet(),
+            ),
+            backgroundColor: AppColors.info,
+            child: const Icon(Icons.file_upload, color: Colors.white, size: 20),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'create_quiz',
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => const _CreateQuizSheet(),
+            ),
+            backgroundColor: AppColors.gold,
+            child: const Icon(Icons.add, color: AppColors.bgBase),
+          ),
+        ],
       ),
     );
   }
@@ -1059,6 +1148,165 @@ class _AddQuestionToQuizSheetState extends ConsumerState<_AddQuestionToQuizSheet
         fillColor: AppColors.bgSurface,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.gold, width: 1.5)),
+      ),
+    );
+  }
+}
+
+class _ImportQuizJsonSheet extends ConsumerStatefulWidget {
+  const _ImportQuizJsonSheet();
+  @override
+  ConsumerState<_ImportQuizJsonSheet> createState() => _ImportQuizJsonSheetState();
+}
+
+class _ImportQuizJsonSheetState extends ConsumerState<_ImportQuizJsonSheet> {
+  final _jsonCtrl = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _jsonCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final raw = _jsonCtrl.text.trim();
+    if (raw.isEmpty) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+
+      if (json['title'] == null || json['questions'] == null) {
+        throw FormatException('Le JSON doit contenir "title" et "questions"');
+      }
+
+      final questions = json['questions'] as List;
+      if (questions.isEmpty) {
+        throw FormatException('Au moins une question est requise');
+      }
+
+      await ref.read(adminProvider).createQuizFromJson(json);
+
+      if (mounted) {
+        ref.invalidate(adminQuizzesProvider);
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Quiz "${json['title']}" créé avec ${questions.length} questions !'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur JSON: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: const BoxDecoration(
+        color: AppColors.bgBase,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            width: 40, height: 4,
+            decoration: BoxDecoration(color: AppColors.textSecondary.withOpacity(0.3), borderRadius: BorderRadius.circular(2)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text('Importer un quiz (JSON)', style: Theme.of(context).textTheme.headlineSmall),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSurface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Collez le JSON contenant le quiz et ses questions.',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSurface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.gold.withOpacity(0.2)),
+                  ),
+                  child: const SelectableText(
+                    '{\n'
+                    '  "title": "Mon quiz",\n'
+                    '  "description": "...",\n'
+                    '  "difficulty": "facile",\n'
+                    '  "starsReward": 25,\n'
+                    '  "questions": [\n'
+                    '    {\n'
+                    '      "question": "Question ?",\n'
+                    '      "options": ["A", "B", "C", "D"],\n'
+                    '      "correctIndex": 0,\n'
+                    '      "category": "Culture",\n'
+                    '      "explanation": "..."\n'
+                    '    }\n'
+                    '  ]\n'
+                    '}',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _jsonCtrl,
+                  maxLines: 15,
+                  style: const TextStyle(color: AppColors.textPrimary, fontFamily: 'monospace', fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'Collez votre JSON ici...',
+                    hintStyle: const TextStyle(color: AppColors.textSecondary),
+                    filled: true,
+                    fillColor: AppColors.bgSurface,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.gold, width: 1.5)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.gold,
+                      foregroundColor: AppColors.bgBase,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: _isLoading
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.bgBase))
+                        : const Text('Importer le quiz', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                const SizedBox(height: 32),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

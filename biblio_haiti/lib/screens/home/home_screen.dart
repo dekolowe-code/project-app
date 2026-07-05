@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -43,6 +44,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Timer? _challengeAutoScrollTimer;
   bool _isAutoScrolling = true;
   bool _isChallengeAutoScrolling = true;
+  DateTime _lastBackPress = DateTime.now();
 
   @override
   void initState() {
@@ -95,9 +97,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final dailyChallenges = ref.watch(dailyChallengesProvider);
     final allBooks = ref.watch(allBooksProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.bgBase,
-      body: SafeArea(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (now.difference(_lastBackPress).inSeconds < 2) {
+          SystemNavigator.pop();
+        } else {
+          _lastBackPress = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Appuyez à nouveau pour quitter'),
+              duration: Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgBase,
+        body: SafeArea(
         child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollStartNotification) {
@@ -162,11 +182,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 0),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/ai-chat'),
-        backgroundColor: AppColors.gold,
-        child: const Icon(Icons.chat_bubble_outline, color: AppColors.bgBase),
+        bottomNavigationBar: const BottomNavBar(currentIndex: 0),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => context.push('/ai-chat'),
+          backgroundColor: AppColors.gold,
+          child: const Icon(Icons.chat_bubble_outline, color: AppColors.bgBase),
+        ),
       ),
     );
   }

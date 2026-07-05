@@ -18,8 +18,10 @@ final allBooksProvider = FutureProvider<List<Book>>((ref) async {
   final client = ref.watch(supabaseClientProvider);
   final cache = ref.read(cacheServiceProvider);
 
+  final stale = await cache.isStale(kCacheBooksAll);
   final cached = await cache.getBooks(kCacheBooksAll);
-  if (cached != null) return cached;
+
+  if (cached != null && !stale) return cached;
 
   try {
     final response = await client
@@ -84,8 +86,10 @@ final recommendedBooksProvider = FutureProvider<List<Book>>((ref) async {
   final client = ref.watch(supabaseClientProvider);
   final cache = ref.read(cacheServiceProvider);
 
+  final stale = await cache.isStale(kCacheBooksRecommended);
   final cached = await cache.getBooks(kCacheBooksRecommended);
-  if (cached != null) return cached;
+
+  if (cached != null && !stale) return cached;
 
   try {
     final response = await client

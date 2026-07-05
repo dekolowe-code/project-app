@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
@@ -5,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../models/book_model.dart';
 
-class TrendingBooksSection extends StatelessWidget {
+class TrendingBooksSection extends StatefulWidget {
   final AsyncValue<List<Book>> booksAsync;
 
   const TrendingBooksSection({
@@ -14,8 +15,44 @@ class TrendingBooksSection extends StatelessWidget {
   });
 
   @override
+  State<TrendingBooksSection> createState() => _TrendingBooksSectionState();
+}
+
+class _TrendingBooksSectionState extends State<TrendingBooksSection> {
+  late ScrollController _scrollController;
+  Timer? _autoScrollTimer;
+  bool _isAutoScrolling = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _startAutoScroll();
+  }
+
+  @override
+  void dispose() {
+    _autoScrollTimer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _startAutoScroll() {
+    _autoScrollTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!_isAutoScrolling || !_scrollController.hasClients) return;
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      final nextScroll = _scrollController.offset + 320;
+      if (nextScroll >= maxScroll) {
+        _scrollController.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+      } else {
+        _scrollController.animateTo(nextScroll, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return booksAsync.when(
+    return widget.booksAsync.when(
       data: (books) {
         if (books.isEmpty) return const SizedBox.shrink();
 
@@ -43,14 +80,27 @@ class TrendingBooksSection extends StatelessWidget {
         const SizedBox(height: 12),
         SizedBox(
           height: 180,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 10), // Reduced left padding to account for the number overflow
-            itemCount: trendingBooks.length,
-            itemBuilder: (context, index) {
-              final book = trendingBooks[index];
-              return _buildTrendingCard(context, book, index + 1);
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollStartNotification) {
+                _isAutoScrolling = false;
+              } else if (notification is ScrollEndNotification) {
+                Future.delayed(const Duration(seconds: 3), () {
+                  if (mounted) _isAutoScrolling = true;
+                });
+              }
+              return false;
             },
+            child: ListView.builder(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              itemCount: trendingBooks.length,
+              itemBuilder: (context, index) {
+                final book = trendingBooks[index];
+                return _buildTrendingCard(context, book, index + 1);
+              },
+            ),
           ),
         ),
       ],
@@ -72,12 +122,11 @@ class TrendingBooksSection extends StatelessWidget {
         margin: const EdgeInsets.only(right: 12),
         child: Stack(
           children: [
-            // Book Cover
             Positioned(
-              left: 30, // Shift right to leave space for the giant number
+              left: 30,
               right: 0,
               top: 0,
-              bottom: 20, // Leave space for title/author
+              bottom: 20,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -107,7 +156,6 @@ class TrendingBooksSection extends StatelessWidget {
                 ),
               ),
             ),
-            // Giant Rank Number
             Positioned(
               left: 0,
               bottom: 10,
@@ -117,33 +165,16 @@ class TrendingBooksSection extends StatelessWidget {
                   fontSize: 100,
                   fontWeight: FontWeight.w900,
                   color: AppColors.bgBase,
-                  height: 1, // Minimize line height so it positions well
+                  height: 1,
                   shadows: [
-                    Shadow(
-                      color: AppColors.gold.withOpacity(0.8),
-                      blurRadius: 2,
-                      offset: const Offset(2, 0),
-                    ),
-                    Shadow(
-                      color: AppColors.gold.withOpacity(0.8),
-                      blurRadius: 2,
-                      offset: const Offset(-2, 0),
-                    ),
-                    Shadow(
-                      color: AppColors.gold.withOpacity(0.8),
-                      blurRadius: 2,
-                      offset: const Offset(0, 2),
-                    ),
-                    Shadow(
-                      color: AppColors.gold.withOpacity(0.8),
-                      blurRadius: 2,
-                      offset: const Offset(0, -2),
-                    ),
+                    Shadow(color: AppColors.gold.withOpacity(0.8), blurRadius: 2, offset: const Offset(2, 0)),
+                    Shadow(color: AppColors.gold.withOpacity(0.8), blurRadius: 2, offset: const Offset(-2, 0)),
+                    Shadow(color: AppColors.gold.withOpacity(0.8), blurRadius: 2, offset: const Offset(0, 2)),
+                    Shadow(color: AppColors.gold.withOpacity(0.8), blurRadius: 2, offset: const Offset(0, -2)),
                   ],
                 ),
               ),
             ),
-            // Title and Author
             Positioned(
               left: 30,
               right: 0,

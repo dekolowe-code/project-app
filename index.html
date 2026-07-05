@@ -86,11 +86,76 @@
   /* ---------- HERO ---------- */
   .hero{
     position:relative;
-    padding: 86px clamp(20px,5vw,64px) 40px;
-    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px;
-    align-items:center;
-    max-width:1280px; margin:0 auto;
+    height:170vh;
   }
+  .hero-sticky{
+    position:sticky; top:0;
+    height:100vh; min-height:600px;
+    overflow:hidden;
+    display:flex; align-items:center;
+    padding: 120px clamp(20px,5vw,64px) 60px;
+  }
+  .hero-bg{
+    position:absolute; inset:0; z-index:0; overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,107,91,0.35), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(47,208,164,0.28), transparent 45%),
+      radial-gradient(circle at 75% 88%, rgba(255,200,87,0.25), transparent 50%),
+      linear-gradient(135deg, #241a3f 0%, var(--ink) 55%, #170f28 100%);
+  }
+  .hero-glow{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; pointer-events:none;}
+  .hero-glow.g1{ width:340px;height:340px; background:var(--grape); top:-90px; left:-70px;}
+  .hero-glow.g2{ width:280px;height:280px; background:var(--mint); bottom:-70px; right:8%;}
+  .hero-glow.g3{ width:220px;height:220px; background:var(--coral); top:38%; right:-50px;}
+
+  .floating-icon{
+    position:absolute;
+    width:64px;height:64px; border-radius:var(--radius-blob);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.7rem; box-shadow:var(--shadow-lg);
+    background:rgba(255,255,255,0.14); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,0.25);
+    animation: float 6s ease-in-out infinite, morph 8s ease-in-out infinite;
+    user-select:none; z-index:1;
+  }
+  .fi-1{ top:9%; right:32%; animation-delay:0s,.4s;}
+  .fi-2{ top:5%; right:6%; width:52px;height:52px; font-size:1.4rem; animation-delay:.6s,1.1s;}
+  .fi-3{ top:46%; right:1%; width:58px;height:58px; animation-delay:1.1s,0s;}
+  .fi-4{ bottom:15%; right:36%; width:70px;height:70px; font-size:1.9rem; animation-delay:.3s,.8s;}
+  .fi-5{ bottom:7%; right:9%; width:50px;height:50px; font-size:1.3rem; animation-delay:.9s,.2s;}
+  .fi-6{ top:64%; right:18%; width:56px;height:56px; animation-delay:.2s,.6s;}
+
+  .phone-mock{ position:absolute; right:6%; top:50%; transform:translateY(-50%); width:270px; z-index:2;}
+  .phone-mock-anim{ width:100%; }
+  .phone-frame{ background:#0F0A1E; border-radius:42px; padding:14px; box-shadow:0 30px 70px rgba(0,0,0,0.5), 0 0 0 2px rgba(255,255,255,0.06) inset;}
+  .phone-notch{ width:90px; height:20px; background:#0F0A1E; border-radius:0 0 16px 16px; margin:0 auto -20px; position:relative; z-index:2;}
+  .phone-screen{ background:var(--cream); border-radius:30px; padding:26px 16px 16px; min-height:430px; display:flex; flex-direction:column; gap:14px; position:relative; overflow:hidden;}
+  .phone-statusbar{ display:flex; justify-content:space-between; font-size:0.62rem; font-weight:700; color:var(--ink-soft);}
+  .phone-title{ font-family:'Baloo 2'; font-weight:800; font-size:1rem; color:var(--ink);}
+  .phone-search{ background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:8px 12px; font-size:0.72rem; color:var(--ink-soft); font-weight:600; display:flex; align-items:center; gap:2px; min-height:16px;}
+  .phone-caret{ width:1.5px; height:12px; background:var(--grape); animation:caretBlink 1s step-end infinite;}
+  .phone-apps{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .phone-app{ aspect-ratio:1; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; box-shadow:0 6px 14px rgba(0,0,0,0.12);}
+  .phone-cta{ margin-top:auto; background:var(--ink); color:#fff; text-align:center; padding:10px; border-radius:14px; font-weight:700; font-size:0.78rem;}
+  .phone-home{ width:100px; height:4px; background:rgba(255,255,255,0.25); border-radius:999px; margin:10px auto 0;}
+
+  @keyframes caretBlink{ 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  .hero-scrim{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(100deg, rgba(15,10,25,0.92) 0%, rgba(15,10,25,0.74) 38%, rgba(15,10,25,0.25) 62%, rgba(15,10,25,0) 78%);
+  }
+
+  .hero-content{ position:relative; z-index:3; max-width:640px;}
+  .hero-content .eyebrow{ background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.22); color:var(--sun); backdrop-filter:blur(6px);}
+  .hero-content h1{ color:#fff;}
+  .hero-content h1 .hl{ color:var(--sun);}
+  .hero-content p.lead{ color:rgba(255,255,255,0.75);}
+  .hero-content .btn-ghost{ background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.28);}
+  .hero-content .btn-ghost:hover{ border-color:#fff;}
+  .hero-content .stat b{ color:#fff;}
+  .hero-content .stat span{ color:rgba(255,255,255,0.6);}
+
   .eyebrow{
     display:inline-flex; align-items:center; gap:8px;
     background:var(--paper); border:1px solid var(--line);
@@ -129,28 +194,6 @@
   .stat b{display:block; font-family:'Baloo 2'; font-size:1.6rem;}
   .stat span{font-size:0.82rem; color:var(--ink-soft); font-weight:600;}
 
-  /* hero shelf visual */
-  .shelf{
-    position:relative; height:440px;
-  }
-  .blob{
-    position:absolute;
-    width:120px; height:120px;
-    border-radius: var(--radius-blob);
-    display:flex; align-items:center; justify-content:center;
-    font-size:2.2rem;
-    box-shadow:var(--shadow-lg);
-    animation: float 6s ease-in-out infinite, morph 8s ease-in-out infinite;
-    cursor:default;
-    user-select:none;
-  }
-  .blob:nth-child(1){ top:6%; left:10%; background:linear-gradient(135deg,var(--coral),#ffae9c); animation-delay:0s, .4s;}
-  .blob:nth-child(2){ top:2%; left:54%; width:96px;height:96px; background:linear-gradient(135deg,var(--sun),#ffe19c); animation-delay:.6s, 1.1s; font-size:1.8rem;}
-  .blob:nth-child(3){ top:38%; left:0%; width:104px;height:104px; background:linear-gradient(135deg,var(--mint),#9af0d6); animation-delay:1.1s, 0s; font-size:2rem;}
-  .blob:nth-child(4){ top:34%; left:62%; width:138px;height:138px; background:linear-gradient(135deg,var(--grape),#b6a3ff); animation-delay:.3s, .8s; font-size:2.4rem;}
-  .blob:nth-child(5){ top:66%; left:24%; width:108px;height:108px; background:linear-gradient(135deg,var(--sky),#a7d8ff); animation-delay:.9s, .2s; font-size:2rem;}
-  .blob:nth-child(6){ top:70%; left:60%; width:84px;height:84px; background:linear-gradient(135deg,#ff9ad5,#ffc1e8); animation-delay:.2s, .6s; font-size:1.6rem;}
-
   @keyframes float{
     0%,100%{ transform: translateY(0px);}
     50%{ transform: translateY(-16px);}
@@ -160,7 +203,264 @@
     50%{ border-radius: 58% 42% 38% 62% / 40% 56% 44% 60%; }
   }
   @media (prefers-reduced-motion: reduce){
-    .blob, .brand-mark{animation:none;}
+    .floating-icon, .brand-mark{animation:none;}
+  }
+
+  /* ============================================================
+     SCROLL STORY (effet "vidéo" façon animejs.com)
+     ============================================================ */
+  .scroll-story{
+    position:relative;
+    /* 5 scènes × 100vh = 500vh de hauteur totale pour défiler */
+    height: 500vh;
+    background: var(--ink);
+  }
+  .story-stage{
+    position:sticky; top:0;
+    height:100vh;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  /* Fond qui évolue selon la scène active */
+  .story-bg{
+    position:absolute; inset:0; z-index:0;
+    transition: background 0.8s ease;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(123,95,255,0.45), transparent 55%),
+      radial-gradient(circle at 80% 70%, rgba(255,107,91,0.30), transparent 55%),
+      linear-gradient(135deg, #1B1530 0%, #241a3f 60%, #170f28 100%);
+  }
+  .story-glow{
+    position:absolute; border-radius:50%; filter:blur(80px); opacity:.5;
+    pointer-events:none; z-index:1;
+    transition: transform 1.2s ease, background 1.2s ease;
+  }
+  .story-glow.g1{ width:380px; height:380px; background:var(--grape); top:-100px; left:-80px;}
+  .story-glow.g2{ width:300px; height:300px; background:var(--mint); bottom:-80px; right:8%;}
+
+  /* Scènes : empilées, contrôlées par scroll */
+  .story-scene{
+    position:absolute; inset:0;
+    z-index:2;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    align-items:center;
+    gap:40px;
+    padding: 100px clamp(20px,6vw,80px) 80px;
+    opacity:0;
+    will-change: transform, opacity;
+    pointer-events:none;
+  }
+  .story-scene.active{ pointer-events:auto; }
+  .story-text{ position:relative; }
+  .story-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 14px; border-radius:999px;
+    background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.18);
+    color:var(--sun); font-weight:700; font-size:0.78rem;
+    backdrop-filter:blur(6px); margin-bottom:20px;
+  }
+  .story-eyebrow .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--coral);
+    box-shadow:0 0 0 4px rgba(255,107,91,0.20);
+  }
+  .story-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800; font-size:clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height:1.05; color:#fff; margin:0 0 18px;
+  }
+  .story-title .hl{ color:var(--sun); position:relative; display:inline-block;}
+  .story-title .hl svg{ position:absolute; left:0; bottom:-6px; width:100%; height:14px;}
+  .story-lead{
+    color:rgba(255,255,255,0.78); font-size:1.1rem; line-height:1.55;
+    max-width:42ch; margin:0 0 24px;
+  }
+  .story-tag-row{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .story-tag{
+    font-size:0.78rem; font-weight:700; color:#fff;
+    background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px; border-radius:999px;
+    backdrop-filter:blur(4px);
+  }
+  .story-cta{
+    display:inline-flex; align-items:center; gap:8px; margin-top:26px;
+    padding:13px 24px; border-radius:999px;
+    background:var(--coral); color:#fff; font-weight:700; font-size:0.95rem;
+    text-decoration:none;
+    box-shadow:0 12px 28px rgba(255,107,91,0.45);
+    transition: transform .2s ease;
+  }
+  .story-cta:hover{ transform: translateY(-3px) scale(1.02);}
+
+  /* Côté visuel : téléphone avec écran qui change selon la scène */
+  .story-visual{
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    min-height:520px;
+  }
+  .story-phone{
+    position:relative;
+    width:280px;
+    z-index:3;
+    transform: translateY(0) rotate(0deg) scale(1);
+    transition: transform 1s cubic-bezier(.2,.7,.2,1);
+  }
+  .story-phone .phone-frame{
+    background:#0F0A1E; border-radius:42px; padding:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.08) inset;
+  }
+  .story-phone .phone-notch{
+    width:96px; height:22px; background:#0F0A1E;
+    border-radius:0 0 16px 16px; margin:0 auto -22px; position:relative; z-index:2;
+  }
+  .story-phone .phone-screen{
+    background:var(--cream); border-radius:30px;
+    padding:30px 16px 16px; min-height:460px;
+    display:flex; flex-direction:column; gap:14px;
+    position:relative; overflow:hidden;
+  }
+  .story-phone .phone-statusbar{
+    display:flex; justify-content:space-between;
+    font-size:0.62rem; font-weight:700; color:var(--ink-soft);
+  }
+  .story-phone .phone-home{
+    width:100px; height:4px; background:rgba(255,255,255,0.25);
+    border-radius:999px; margin:10px auto 0;
+  }
+
+  /* Chaque "écran" du téléphone est une couche empilée,
+     on contrôle son opacité / position par la scène active */
+  .phone-screen-layer{
+    position:absolute; inset:30px 16px 16px 16px;
+    display:flex; flex-direction:column; gap:12px;
+    opacity:0;
+    transform: translateY(20px) scale(0.96);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .phone-screen-layer.active{
+    opacity:1; transform: translateY(0) scale(1);
+  }
+  .ps-header{
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:'Baloo 2'; font-weight:800; font-size:0.95rem; color:var(--ink);
+  }
+  .ps-header .ps-back{ font-size:1rem; opacity:.6;}
+  .ps-banner{
+    border-radius:14px; padding:14px; color:#fff;
+    font-family:'Baloo 2'; font-weight:700; font-size:0.92rem;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .ps-banner small{ font-family:'Plus Jakarta Sans'; font-weight:500; opacity:.85; font-size:0.7rem;}
+  .ps-list{
+    display:flex; flex-direction:column; gap:10px; margin-top:4px;
+  }
+  .ps-row{
+    display:flex; align-items:center; gap:10px;
+    background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:10px 12px;
+  }
+  .ps-row .ps-ico{
+    width:34px;height:34px;border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; flex:none;
+  }
+  .ps-row .ps-text{ flex:1; min-width:0;}
+  .ps-row .ps-name{ font-weight:700; font-size:0.78rem; color:var(--ink);}
+  .ps-row .ps-sub{ font-size:0.66rem; color:var(--ink-soft); font-weight:500;}
+  .ps-row .ps-pill{
+    font-size:0.62rem; font-weight:700; color:#fff;
+    padding:3px 8px; border-radius:999px;
+  }
+
+  /* Petits éléments flottants décoratifs autour du téléphone */
+  .story-floater{
+    position:absolute; z-index:2;
+    width:62px;height:62px; border-radius:var(--radius-blob);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem;
+    background:rgba(255,255,255,0.12); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,0.22);
+    box-shadow:var(--shadow-lg);
+    animation: float 6s ease-in-out infinite, morph 9s ease-in-out infinite;
+    will-change: transform, left, top, right, bottom;
+    transition: left .8s ease, top .8s ease, right .8s ease, bottom .8s ease;
+  }
+
+  /* Progression : points verticaux à droite */
+  .story-progress{
+    position:absolute; right:28px; top:50%; transform:translateY(-50%);
+    z-index:10;
+    display:flex; flex-direction:column; gap:14px; align-items:center;
+  }
+  .story-dot{
+    width:10px; height:10px; border-radius:50%;
+    background:rgba(255,255,255,0.22);
+    border:1px solid rgba(255,255,255,0.35);
+    transition: all .35s ease;
+    position:relative;
+  }
+  .story-dot.active{
+    background:var(--sun); border-color:var(--sun);
+    box-shadow:0 0 0 5px rgba(255,200,87,0.20);
+    transform:scale(1.25);
+  }
+  .story-dot-label{
+    position:absolute; right:18px; top:50%; transform:translateY(-50%);
+    font-size:0.68rem; font-weight:700; color:rgba(255,255,255,0.55);
+    white-space:nowrap; opacity:0; transition: opacity .25s ease;
+    pointer-events:none;
+  }
+  .story-dot.active .story-dot-label{ opacity:1; color:#fff;}
+
+  /* Indicateur de scroll en bas */
+  .story-scrollhint{
+    position:absolute; bottom:24px; left:50%; transform:translateX(-50%);
+    z-index:10;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    color:rgba(255,255,255,0.55); font-size:0.74rem; font-weight:700;
+    pointer-events:none;
+  }
+  .story-scrollhint .mouse{
+    width:22px;height:34px; border:2px solid rgba(255,255,255,0.4);
+    border-radius:14px; position:relative;
+  }
+  .story-scrollhint .mouse::after{
+    content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
+    width:3px; height:7px; border-radius:2px; background:#fff;
+    animation: mousewheel 1.4s ease-in-out infinite;
+  }
+  @keyframes mousewheel{
+    0%{ opacity:0; transform:translate(-50%, -4px);}
+    50%{ opacity:1;}
+    100%{ opacity:0; transform:translate(-50%, 8px);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .story-phone, .story-glow, .story-floater, .phone-screen-layer{
+      transition: none !important;
+    }
+    .story-floater{ animation:none !important;}
+  }
+
+  @media (max-width: 880px){
+    .scroll-story{ height: 500vh; } /* garde la même durée de scroll */
+    .story-scene{
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      gap:10px;
+      padding: 80px 22px 60px;
+    }
+    .story-text{ order:1;}
+    .story-visual{ order:2; min-height:300px;}
+    .story-phone{ width:200px;}
+    .story-phone .phone-screen{ min-height:340px;}
+    .story-title{ font-size:clamp(1.7rem, 6vw, 2.4rem);}
+    .story-lead{ font-size:0.98rem;}
+    .story-floater{ display:none;}
+    .story-progress{ right:10px; gap:10px;}
+    .story-dot{ width:8px;height:8px;}
   }
 
   /* ---------- SECTION HEADERS ---------- */
@@ -320,10 +620,30 @@
   .toast.show{ transform:translateX(-50%) translateY(0);}
   .toast .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);}
 
+  /* ---------- SCROLL / ENTRANCE ANIMATIONS ---------- */
+  .hero-anim{ opacity:0; will-change:transform,opacity; }
+  .floating-icon, .phone-mock-anim{ opacity:0; will-change:transform,opacity; }
+
+  .reveal{ opacity:0; will-change:transform,opacity; }
+  .reveal[data-anime="up"]{ transform: translateY(56px); }
+  .reveal[data-anime="left"]{ transform: translateX(-64px); }
+  .reveal[data-anime="right"]{ transform: translateX(64px); }
+
+  .card{ opacity:0; transform: translateY(36px) scale(.96); }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-anim, .floating-icon, .phone-mock-anim, .reveal, .card{ opacity:1 !important; transform:none !important; }
+    .hero{ height:auto; }
+    .hero-sticky{ position:relative; top:auto; height:auto; min-height:auto; }
+  }
+
   @media (max-width: 880px){
-    .hero{grid-template-columns:1fr; padding-top:60px;}
-    .shelf{height:280px; order:-1;}
-    .blob{transform:scale(.78);}
+    .hero{ height:150vh; }
+    .hero-sticky{ min-height:auto; padding:104px 20px 300px; }
+    .phone-mock{ width:220px; right:50%; top:auto; bottom:-70px; transform:translateX(50%); }
+    .floating-icon{ display:none; }
+    .hero-scrim{ background:linear-gradient(180deg, rgba(15,10,25,0.92) 0%, rgba(15,10,25,0.78) 55%, rgba(15,10,25,0.4) 100%);}
+    .hero-content{ max-width:100%; }
     nav.links{display:none;}
     .strip-inner{grid-template-columns:1fr; gap:30px;}
   }
@@ -342,45 +662,309 @@
   <div class="brand"><span class="brand-mark"></span>HaitiStore</div>
   <nav class="links">
     <a href="#apps">Applications</a>
+    <a href="#story">Le parcours</a>
     <a href="#about">À propos</a>
     <a href="#footer">Contact</a>
   </nav>
   <a class="nav-cta" href="#apps">Voir les apps ↓</a>
 </header>
 
-<section class="hero">
-  <div>
-    <div class="eyebrow"><span class="dot"></span> Nouveau · mises à jour régulières</div>
-    <h1>Des p'tites apps <span class="hl">qui font le job<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#FFC857" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>, faites avec soin.</h1>
-    <p class="lead">Bienvenue sur mon atelier numérique. Ici je publie mes applications mobiles : tu parcours, tu choisis, tu télécharges. Pas de blabla, juste des outils utiles et des jeux sympas.</p>
-    <div class="hero-ctas">
-      <a href="#apps" class="btn btn-primary">📦 Parcourir les apps</a>
-      <a href="#about" class="btn btn-ghost">À propos du projet</a>
+<section class="hero" id="hero">
+ <div class="hero-sticky">
+  <div class="hero-bg" id="heroBg" aria-hidden="true">
+    <div class="hero-glow g1"></div>
+    <div class="hero-glow g2"></div>
+    <div class="hero-glow g3"></div>
+
+    <div class="floating-icon fi-1" data-depth="1.3">🎮</div>
+    <div class="floating-icon fi-2" data-depth="0.7">🎵</div>
+    <div class="floating-icon fi-3" data-depth="1.1">📝</div>
+    <div class="floating-icon fi-4" data-depth="0.6">💰</div>
+    <div class="floating-icon fi-5" data-depth="1.2">⏱️</div>
+    <div class="floating-icon fi-6" data-depth="0.9">✅</div>
+
+    <div class="phone-mock">
+     <div class="phone-mock-anim" id="phoneMock">
+      <div class="phone-notch"></div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+          <div class="phone-title">HaitiStore</div>
+          <div class="phone-search"><span id="phoneSearchText"></span><span class="phone-caret"></span></div>
+          <div class="phone-apps">
+            <div class="phone-app" style="background:linear-gradient(135deg,var(--coral),#ffae9c)">✅</div>
+            <div class="phone-app" style="background:linear-gradient(135deg,var(--sun),#ffe19c)">🎮</div>
+            <div class="phone-app" style="background:linear-gradient(135deg,var(--mint),#9af0d6)">🎵</div>
+            <div class="phone-app" style="background:linear-gradient(135deg,var(--grape),#b6a3ff)">📝</div>
+            <div class="phone-app" style="background:linear-gradient(135deg,var(--sky),#a7d8ff)">💰</div>
+            <div class="phone-app" style="background:linear-gradient(135deg,#ff9ad5,#ffc1e8)">⏱️</div>
+          </div>
+          <div class="phone-cta">⬇ Télécharger</div>
+        </div>
+      </div>
+      <div class="phone-home"></div>
+     </div>
     </div>
-    <div class="hero-stats">
+  </div>
+
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="hero-content" id="heroContent">
+    <div class="eyebrow hero-anim" id="heroEyebrow"><span class="dot"></span> Nouveau · mises à jour régulières</div>
+    <h1 style="padding-top: 80px;" class="hero-anim" id="heroTitle">Des p'tites apps <span class="hl">qui font le job<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#FFC857" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>, faites avec soin.</h1>
+    <p class="lead hero-anim" id="heroLead">Bienvenue sur mon atelier numérique. Ici je publie mes applications mobiles : tu parcours, tu choisis, tu télécharges. Pas de blabla, juste des outils utiles et des jeux sympas.</p>
+    <div class="hero-ctas hero-anim" id="heroCtas">
+      <a href="#story" class="btn btn-primary">▶ Voir le parcours</a>
+      <a href="#apps" class="btn btn-ghost">Parcourir les apps</a>
+    </div>
+    <div class="hero-stats hero-anim" id="heroStats">
       <div class="stat"><b>6</b><span>applications publiées</span></div>
       <div class="stat"><b>100%</b><span>gratuit & sans pub</span></div>
       <div class="stat"><b>★ 4.8</b><span>retours utilisateurs</span></div>
     </div>
   </div>
-  <div class="shelf" aria-hidden="true">
-    <div class="blob">✅</div>
-    <div class="blob">🎮</div>
-    <div class="blob">🎵</div>
-    <div class="blob">📝</div>
-    <div class="blob">💰</div>
-    <div class="blob">⏱️</div>
+ </div>
+</section>
+
+<!-- ============================================================
+     SCROLL STORY — section "vidéo" pilotée par le scroll
+     ============================================================ -->
+<section class="scroll-story" id="story">
+  <div class="story-stage" id="storyStage">
+    <div class="story-bg" id="storyBg"></div>
+    <div class="story-glow g1" id="glow1"></div>
+    <div class="story-glow g2" id="glow2"></div>
+
+    <!-- Scène 1 : Le problème -->
+    <div class="story-scene" data-scene="0">
+      <div class="story-text">
+        <div class="story-eyebrow"><span class="dot"></span> Étape 1 / 5</div>
+        <h2 class="story-title">Trop d'apps, trop de <span class="hl">pubs<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#FF6B5B" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>, trop de stores.</h2>
+        <p class="story-lead">On se perd entre les boutiques officielles, les pubs intrusives, les mises à jour forcées. Trouver une app simple et propre est devenu un parcours du combattant.</p>
+        <div class="story-tag-row">
+          <span class="story-tag"> Publicité</span>
+          <span class="story-tag"> Stores fragmentés</span>
+          <span class="story-tag"> Mises à jour lourdes</span>
+        </div>
+      </div>
+      <div class="story-visual">
+        <div class="story-floater" style="top:8%; left:6%;">📢</div>
+        <div class="story-floater" style="top:18%; right:10%; animation-delay:.5s;">⚠️</div>
+        <div class="story-floater" style="bottom:14%; left:12%; animation-delay:1s;">💸</div>
+        <div class="story-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+              <div class="phone-screen-layer active" data-layer="0">
+                <div class="ps-header"><span class="ps-back">◀</span><span>Stores</span><span>⋯</span></div>
+                <div class="ps-banner" style="background:linear-gradient(135deg,#FF6B5B,#a8302a);">
+                  📢 Publicité
+                  <small>Ouvrez cette app sponsorisée</small>
+                </div>
+                <div class="ps-list">
+                  <div class="ps-row"><div class="ps-ico" style="background:#f0e6ff">📌</div><div class="ps-text"><div class="ps-name">App spammy</div><div class="ps-sub">10 notifs / jour</div></div><span class="ps-pill" style="background:#FF6B5B">Ad</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:#ffe6dd">🛒</div><div class="ps-text"><div class="ps-name">Achat in-app</div><div class="ps-sub">Payant après 2 min</div></div><span class="ps-pill" style="background:#FF6B5B">Ad</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:#fff3cc">⚠️</div><div class="ps-text"><div class="ps-name">App douteuse</div><div class="ps-sub">8 permissions demandées</div></div><span class="ps-pill" style="background:#FF6B5B">Ad</span></div>
+                </div>
+              </div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scène 2 : La solution -->
+    <div class="story-scene" data-scene="1">
+      <div class="story-text">
+        <div class="story-eyebrow"><span class="dot"></span> Étape 2 / 5</div>
+        <h2 class="story-title">Un seul endroit. <span class="hl">Propre.<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#FFC857" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span> Simple.</h2>
+        <p class="story-lead">HaitiStore rassemble toutes mes apps en un seul catalogue. Pas de pub, pas de compte, pas de tracking. Tu regardes, tu choisis, tu télécharges — c'est tout.</p>
+        <div class="story-tag-row">
+          <span class="story-tag">✅ Zéro pub</span>
+          <span class="story-tag">✅ Zéro tracker</span>
+          <span class="story-tag">✅ Zéro compte requis</span>
+        </div>
+      </div>
+      <div class="story-visual">
+        <div class="story-floater" style="top:10%; right:8%; animation-delay:.3s;">✨</div>
+        <div class="story-floater" style="bottom:18%; left:8%; animation-delay:.9s;">🧼</div>
+        <div class="story-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+              <div class="phone-screen-layer" data-layer="1">
+                <div class="ps-header"><span class="ps-back">◀</span><span>HaitiStore</span><span>🔍</span></div>
+                <div class="ps-banner" style="background:linear-gradient(135deg,#7B5FFF,#2FD0A4);">
+                  ✨ Bienvenue
+                  <small>6 apps, 0 publicité</small>
+                </div>
+                <div class="ps-list">
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#FF6B5B,#ffae9c)">✅</div><div class="ps-text"><div class="ps-name">TaskFlow</div><div class="ps-sub">Listes & rappels</div></div><span class="ps-pill" style="background:#2FD0A4">Gratuit</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#FFC857,#ffe19c)">🎮</div><div class="ps-text"><div class="ps-name">MiniArcade</div><div class="ps-sub">3 mini-jeux</div></div><span class="ps-pill" style="background:#2FD0A4">Gratuit</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#3FA7FF,#a7d8ff)">💰</div><div class="ps-text"><div class="ps-name">BudgetPerso</div><div class="ps-sub">Comptes simples</div></div><span class="ps-pill" style="background:#2FD0A4">Gratuit</span></div>
+                </div>
+              </div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scène 3 : Le contenu -->
+    <div class="story-scene" data-scene="2">
+      <div class="story-text">
+        <div class="story-eyebrow"><span class="dot"></span> Étape 3 / 5</div>
+        <h2 class="story-title">6 apps soignées, <span class="hl">mises à jour<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#2FD0A4" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span> régulièrement.</h2>
+        <p class="story-lead">Éducation, jeux, utilitaires, productivité : chaque app est pensée pour faire une chose, et bien la faire. Je les teste moi-même avant chaque publication.</p>
+        <div class="story-tag-row">
+          <span class="story-tag">🎓 Éducation</span>
+          <span class="story-tag">🎮 Jeux</span>
+          <span class="story-tag">🛠️ Utilitaires</span>
+          <span class="story-tag">⚡ Productivité</span>
+        </div>
+      </div>
+      <div class="story-visual">
+        <div class="story-floater" style="top:8%; left:10%; animation-delay:.2s;">🎓</div>
+        <div class="story-floater" style="top:14%; right:6%; animation-delay:.7s;">🎮</div>
+        <div class="story-floater" style="bottom:16%; left:14%; animation-delay:1.1s;">🛠️</div>
+        <div class="story-floater" style="bottom:10%; right:12%; animation-delay:.5s;">⚡</div>
+        <div class="story-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+              <div class="phone-screen-layer" data-layer="2">
+                <div class="ps-header"><span class="ps-back">◀</span><span>Catégories</span><span>⋯</span></div>
+                <div class="ps-banner" style="background:linear-gradient(135deg,#2FD0A4,#3FA7FF);">
+                  📚 Tout le catalogue
+                  <small>6 apps · 4 catégories</small>
+                </div>
+                <div class="ps-list">
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#7B5FFF,#b6a3ff)">📝</div><div class="ps-text"><div class="ps-name">LinguoFlash</div><div class="ps-sub">Apprendre 5 langues</div></div><span class="ps-pill" style="background:#7B5FFF">Édu</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#FF9AD5,#ffc1e8)">⏱️</div><div class="ps-text"><div class="ps-name">PomodoroGo</div><div class="ps-sub">Focus & concentration</div></div><span class="ps-pill" style="background:#3FA7FF">Pro</span></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#2FD0A4,#9af0d6)">🎵</div><div class="ps-text"><div class="ps-name">BeatMaker</div><div class="ps-sub">Créer des boucles</div></div><span class="ps-pill" style="background:#FFC857">Lifestyle</span></div>
+                </div>
+              </div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scène 4 : L'expérience -->
+    <div class="story-scene" data-scene="3">
+      <div class="story-text">
+        <div class="story-eyebrow"><span class="dot"></span> Étape 4 / 5</div>
+        <h2 class="story-title">1 clic pour <span class="hl">télécharger<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#3FA7FF" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>.</h2>
+        <p class="story-lead">Pas d'inscription, pas de file d'attente. Tu cliques sur « Télécharger », l'APK arrive directement. Installe, lance, profite — en moins de 30 secondes.</p>
+        <div class="story-tag-row">
+          <span class="story-tag">⚡ Téléchargement direct</span>
+          <span class="story-tag">📦 APK léger</span>
+          <span class="story-tag">🔄 Mises à jour auto</span>
+        </div>
+      </div>
+      <div class="story-visual">
+        <div class="story-floater" style="top:12%; left:8%; animation-delay:.4s;">⬇️</div>
+        <div class="story-floater" style="bottom:20%; right:10%; animation-delay:1s;">📦</div>
+        <div class="story-floater" style="bottom:8%; left:18%; animation-delay:.8s;">⚡</div>
+        <div class="story-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+              <div class="phone-screen-layer" data-layer="3">
+                <div class="ps-header"><span class="ps-back">◀</span><span>TaskFlow</span><span>⋯</span></div>
+                <div class="ps-banner" style="background:linear-gradient(135deg,#3FA7FF,#7B5FFF);">
+                  ✅ TaskFlow v2.1
+                  <small>4.2 MB · Mise à jour aujourd'hui</small>
+                </div>
+                <div class="ps-list">
+                  <div class="ps-row" style="background:linear-gradient(135deg,#FFF8EC,#fff); border-color:rgba(47,208,164,0.4);">
+                    <div class="ps-ico" style="background:linear-gradient(135deg,#2FD0A4,#9af0d6)">⬇️</div>
+                    <div class="ps-text"><div class="ps-name">Téléchargement…</div><div class="ps-sub" style="color:#2FD0A4;font-weight:700;">68 % · 2.8 MB / 4.2 MB</div></div>
+                    <span class="ps-pill" style="background:#2FD0A4">En cours</span>
+                  </div>
+                  <div class="ps-row"><div class="ps-ico" style="background:#f0e6ff">✨</div><div class="ps-text"><div class="ps-name">Installation auto</div><div class="ps-sub">Prête dans ~10 s</div></div></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:#e6f7ff">🔓</div><div class="ps-text"><div class="ps-name">Aucun compte</div><div class="ps-sub">Lance direct après install</div></div></div>
+                </div>
+              </div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scène 5 : L'auteur -->
+    <div class="story-scene" data-scene="4">
+      <div class="story-text">
+        <div class="story-eyebrow"><span class="dot"></span> Étape 5 / 5</div>
+        <h2 class="story-title">Conçu par <span class="hl">Jeeko<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 10" stroke="#FF6B5B" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>, pour vous.</h2>
+        <p class="story-lead">Un seul développeur derrière chaque app : conception, code, design, tests. Si tu trouves un bug ou que tu as une idée, écris-moi directement. Je réponds vite.</p>
+        <a href="#footer" class="story-cta">✉️ Me contacter</a>
+        <div class="story-tag-row" style="margin-top:18px;">
+          <span class="story-tag">💬 Réponse sous 24 h</span>
+          <span class="story-tag">🔧 Corrections fréquentes</span>
+        </div>
+      </div>
+      <div class="story-visual">
+        <div class="story-floater" style="top:6%; right:12%; animation-delay:.3s;">💬</div>
+        <div class="story-floater" style="bottom:14%; left:10%; animation-delay:.9s;">❤️</div>
+        <div class="story-floater" style="bottom:24%; right:8%; animation-delay:1.2s;">🔧</div>
+        <div class="story-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>9:41</span><span>●●●● 📶 🔋</span></div>
+              <div class="phone-screen-layer" data-layer="4">
+                <div class="ps-header"><span class="ps-back">◀</span><span>À propos</span><span>✏️</span></div>
+                <div class="ps-banner" style="background:linear-gradient(135deg,#FF6B5B,#FFC857);">
+                  👋 Salut, c'est Jeeko
+                  <small>Développeur solo · Haïti</small>
+                </div>
+                <div class="ps-list">
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#7B5FFF,#b6a3ff)">🛠️</div><div class="ps-text"><div class="ps-name">Conception & code</div><div class="ps-sub">100% fait main</div></div></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#2FD0A4,#9af0d6)">💬</div><div class="ps-text"><div class="ps-name">Support direct</div><div class="ps-sub">WhatsApp / Email</div></div></div>
+                  <div class="ps-row"><div class="ps-ico" style="background:linear-gradient(135deg,#FFC857,#ffe19c)">⭐</div><div class="ps-text"><div class="ps-name">Note moyenne</div><div class="ps-sub">4.8 / 5 ★</div></div></div>
+                </div>
+              </div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progression : 5 points -->
+    <div class="story-progress" id="storyProgress">
+      <div class="story-dot active" data-i="0"><span class="story-dot-label">Problème</span></div>
+      <div class="story-dot" data-i="1"><span class="story-dot-label">Solution</span></div>
+      <div class="story-dot" data-i="2"><span class="story-dot-label">Contenu</span></div>
+      <div class="story-dot" data-i="3"><span class="story-dot-label">Téléchargement</span></div>
+      <div class="story-dot" data-i="4"><span class="story-dot-label">Auteur</span></div>
+    </div>
+
+    <!-- Indicateur "scroll" -->
+    <div class="story-scrollhint" id="storyHint">
+      <div class="mouse"></div>
+      <span>Scroll pour avancer</span>
+    </div>
   </div>
 </section>
 
 <section class="section" id="apps">
-  <div class="section-head">
+  <div class="section-head reveal" data-anime="up">
     <div class="eyebrow"><span class="dot"></span> Catalogue</div>
     <h2>Choisis ton app</h2>
     <p>Filtre par catégorie ou cherche directement par nom. Chaque app se télécharge en un clic.</p>
   </div>
 
-  <div class="toolbar">
+  <div class="toolbar reveal" data-anime="up">
     <div class="pills" id="pills">
       <button class="pill active" data-filter="all">Toutes</button>
       <button class="pill" data-filter="education">Éducation</button>
@@ -405,12 +989,12 @@
 
 <section class="strip" id="about">
   <div class="strip-inner">
-    <div>
+    <div class="reveal" data-anime="left">
       <h2>Un seul dev, plein de petites idées.</h2>
       <p>Je conçois, je code et je publie mes applications mobiles ici même — sans intermédiaire, sans store payant. Chaque app est testée et mise à jour régulièrement. Si tu trouves un bug ou une idée, écris-moi !</p>
       <a href="#footer" class="btn btn-primary">✉️ Me contacter</a>
     </div>
-    <div class="strip-stats">
+    <div class="strip-stats reveal" data-anime="right">
       <div><b>2024</b><span>premier lancement</span></div>
       <div><b>1.2k+</b><span>téléchargements</span></div>
       <div><b>Android</b><span>plateforme actuelle</span></div>
@@ -420,23 +1004,23 @@
 
 <footer class="rich-footer" id="footer">
   <div class="footer-grid">
-    <div class="footer-col brand-col">
+    <div class="footer-col brand-col reveal" data-anime="up">
       <div class="brand"><span class="brand-mark"></span> HaitiStore</div>
       <p>Votre catalogue personnel d'applications soigneusement conçues. Téléchargez et profitez d'outils performants avec un design moderne.</p>
     </div>
-    <div class="footer-col">
+    <div class="footer-col reveal" data-anime="up">
       <h3>Navigation</h3>
       <a href="#apps">Toutes les apps</a>
       <a href="#about">À propos du projet</a>
       <a href="#">Politique de confidentialité</a>
     </div>
-    <div class="footer-col">
+    <div class="footer-col reveal" data-anime="up">
       <h3>Réseaux</h3>
       <a href="#">GitHub</a>
       <a href="#">X / Twitter</a>
       <a href="#">Instagram</a>
     </div>
-    <div class="footer-col">
+    <div class="footer-col reveal" data-anime="up">
       <h3>Contact</h3>
       <p>Vous avez une idée ou un retour ?</p>
       <a href="mailto:jeekothebest@gmail.com" class="contact-btn">✉️ Nous écrire</a>
@@ -450,13 +1034,307 @@
 
 <div class="toast" id="toast"><span class="dot"></span> <span id="toastText">Téléchargement lancé</span></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 <script src="js/data.js"></script>
 <script>
+  /* ============ ANIMATIONS (style anime.js) ============ */
+
+  // 1) Entrée du hero au chargement de la page
+  function playHeroIntro(){
+    if(!window.anime){ return; }
+    anime.timeline({ easing:'easeOutExpo' })
+      .add({ targets:'.hero-glow', opacity:[0,.55], scale:[0.6,1], duration:900 })
+      .add({ targets:'#heroEyebrow', opacity:[0,1], translateY:[-16,0], duration:600 }, '-=650')
+      .add({ targets:'#heroTitle', opacity:[0,1], translateY:[26,0], duration:750 }, '-=400')
+      .add({ targets:'#heroLead', opacity:[0,1], translateY:[22,0], duration:650 }, '-=500')
+      .add({ targets:'#heroCtas', opacity:[0,1], translateY:[18,0], duration:600 }, '-=450')
+      .add({ targets:'#heroStats', opacity:[0,1], translateY:[18,0], duration:600 }, '-=420')
+      .add({ targets:'#phoneMock', opacity:[0,1], translateY:[40,0], rotate:[6,0], duration:850 }, '-=700')
+      .add({ targets:'.floating-icon', opacity:[0,1], scale:[0.5,1], duration:750, delay:anime.stagger(80) }, '-=650');
+  }
+
+  // 2) Parallax du hero piloté par le scroll réel (effet "vidéo" façon anime.js) + souris
+  const heroEl = document.getElementById('hero');
+  const heroContent = document.getElementById('heroContent');
+  const heroBg = document.getElementById('heroBg');
+  const phoneMock = document.getElementById('phoneMock');
+  const floatingIcons = document.querySelectorAll('.hero .floating-icon');
+  if(heroEl && phoneMock){
+    const parallaxState = { mx:0, my:0, scroll:0 };
+    let ticking = false;
+
+    function computeScrollProgress(){
+      const scrollableDistance = heroEl.offsetHeight - window.innerHeight;
+      if(scrollableDistance <= 0) return 0;
+      const rect = heroEl.getBoundingClientRect();
+      return Math.min(Math.max(-rect.top / scrollableDistance, 0), 1);
+    }
+
+    function applyParallax(){
+      ticking = false;
+      const s = parallaxState.scroll;
+
+      phoneMock.style.transform =
+        `translateY(${s*-190 + parallaxState.my*18}px) translateX(${parallaxState.mx*18}px) rotate(${s*20 + parallaxState.mx*3}deg) scale(${1 - s*0.16})`;
+
+      floatingIcons.forEach(icon=>{
+        const depth = parseFloat(icon.dataset.depth) || 1;
+        icon.style.transform = `translate(${parallaxState.mx*22*depth}px, ${s*-240*depth + parallaxState.my*22*depth}px) rotate(${s*40*depth}deg)`;
+      });
+
+      if(heroBg) heroBg.style.opacity = String(1 - s*0.7);
+
+      if(heroContent){
+        heroContent.style.opacity = String(Math.max(1 - s*1.3, 0));
+        heroContent.style.transform = `translateY(${s*-60}px)`;
+      }
+    }
+    function requestTick(){
+      if(!ticking){ requestAnimationFrame(applyParallax); ticking = true; }
+    }
+    heroEl.addEventListener('mousemove', (e)=>{
+      const r = heroEl.getBoundingClientRect();
+      parallaxState.mx = (e.clientX - r.left) / r.width - 0.5;
+      parallaxState.my = (e.clientY - r.top) / r.height - 0.5;
+      requestTick();
+    });
+    heroEl.addEventListener('mouseleave', ()=>{
+      parallaxState.mx = 0; parallaxState.my = 0; requestTick();
+    });
+    window.addEventListener('scroll', ()=>{
+      parallaxState.scroll = computeScrollProgress();
+      requestTick();
+    }, { passive:true });
+    window.addEventListener('resize', ()=>{
+      parallaxState.scroll = computeScrollProgress();
+      requestTick();
+    });
+    parallaxState.scroll = computeScrollProgress();
+    applyParallax();
+  }
+
+  /* ============================================================
+     SCROLL STORY — moteur "vidéo au scroll"
+     ============================================================ */
+  const storyEl       = document.getElementById('story');
+  const storyBg       = document.getElementById('storyBg');
+  const storyScenes   = document.querySelectorAll('.story-scene');
+  const storyPhone    = document.querySelector('#story .story-phone');
+  const storyLayers   = document.querySelectorAll('#story .phone-screen-layer');
+  const storyDots     = document.querySelectorAll('#story .story-dot');
+  const storyHint     = document.getElementById('storyHint');
+  const NUM_SCENES    = storyScenes.length;
+
+  // Couleur du fond par scène (backgrounds qui évoluent)
+  const SCENE_BACKGROUNDS = [
+    // Scène 0 — problème (rouge / corail, anxiété)
+    `radial-gradient(circle at 20% 30%, rgba(255,107,91,0.55), transparent 55%),
+     radial-gradient(circle at 80% 70%, rgba(255,200,87,0.18), transparent 55%),
+     linear-gradient(135deg, #2a0f1a 0%, #1B1530 60%, #170f28 100%)`,
+    // Scène 1 — solution (violet / vert, espoir)
+    `radial-gradient(circle at 25% 25%, rgba(123,95,255,0.55), transparent 55%),
+     radial-gradient(circle at 80% 75%, rgba(47,208,164,0.32), transparent 55%),
+     linear-gradient(135deg, #1B1530 0%, #241a3f 60%, #170f28 100%)`,
+    // Scène 2 — contenu (vert / bleu, fraîcheur)
+    `radial-gradient(circle at 30% 30%, rgba(47,208,164,0.50), transparent 55%),
+     radial-gradient(circle at 75% 70%, rgba(63,167,255,0.32), transparent 55%),
+     linear-gradient(135deg, #0d2a26 0%, #1B1530 60%, #170f28 100%)`,
+    // Scène 3 — expérience (bleu / violet, confiance)
+    `radial-gradient(circle at 25% 30%, rgba(63,167,255,0.55), transparent 55%),
+     radial-gradient(circle at 80% 70%, rgba(123,95,255,0.32), transparent 55%),
+     linear-gradient(135deg, #0a1a2e 0%, #1B1530 60%, #170f28 100%)`,
+    // Scène 4 — auteur (corail / soleil, chaleur)
+    `radial-gradient(circle at 30% 30%, rgba(255,107,91,0.45), transparent 55%),
+     radial-gradient(circle at 75% 70%, rgba(255,200,87,0.40), transparent 55%),
+     linear-gradient(135deg, #2a1518 0%, #1B1530 60%, #170f28 100%)`,
+  ];
+
+  // Transformation du téléphone par scène (rotation, translation, scale)
+  const SCENE_PHONE_TRANSFORM = [
+    { transform: 'translateY(0) rotate(-4deg) scale(1)',    glow1:'#FF6B5B', glow2:'#FFC857' },
+    { transform: 'translateY(-10px) rotate(2deg) scale(1.02)', glow1:'#7B5FFF', glow2:'#2FD0A4' },
+    { transform: 'translateY(0) rotate(-2deg) scale(1)',    glow1:'#2FD0A4', glow2:'#3FA7FF' },
+    { transform: 'translateY(-6px) rotate(3deg) scale(1.04)', glow1:'#3FA7FF', glow2:'#7B5FFF' },
+    { transform: 'translateY(0) rotate(-3deg) scale(1)',    glow1:'#FF6B5B', glow2:'#FFC857' },
+  ];
+
+  let storyActiveScene = -1;
+  let storyTicking = false;
+
+  function clamp(v, min, max){ return Math.min(Math.max(v, min), max); }
+
+  function computeStoryProgress(){
+    if(!storyEl) return 0;
+    const rect = storyEl.getBoundingClientRect();
+    // 0 quand le haut de la section touche le haut du viewport,
+    // 1 quand le bas de la section touche le bas du viewport.
+    const scrollable = storyEl.offsetHeight - window.innerHeight;
+    if(scrollable <= 0) return 0;
+    return clamp(-rect.top / scrollable, 0, 1);
+  }
+
+  function applyStory(){
+    storyTicking = false;
+    const progress = computeStoryProgress();
+
+    // Indice "continu" de scène (0 .. NUM_SCENES-1)
+    const continuous = progress * (NUM_SCENES - 1);
+    const activeIdx = Math.round(continuous);
+
+    // Masquer l'indicateur "scroll" après la 1ère scène
+    if(storyHint){
+      storyHint.style.opacity = progress < 0.02 ? '1' : String(Math.max(0, 1 - progress*8));
+    }
+
+    if(activeIdx !== storyActiveScene){
+      storyActiveScene = activeIdx;
+
+      // 1) Fond : change d'ambiance
+      storyBg.style.background = SCENE_BACKGROUNDS[activeIdx];
+
+      // 2) Téléphone : transforme (rotation/scale/translate)
+      if(storyPhone){
+        storyPhone.style.transform = SCENE_PHONE_TRANSFORM[activeIdx].transform;
+      }
+
+      // 3) Couleur des glows
+      const g1 = document.getElementById('glow1');
+      const g2 = document.getElementById('glow2');
+      if(g1) g1.style.background = SCENE_PHONE_TRANSFORM[activeIdx].glow1;
+      if(g2) g2.style.background = SCENE_PHONE_TRANSFORM[activeIdx].glow2;
+
+      // 4) Écran du téléphone : on affiche le layer correspondant
+      storyLayers.forEach(layer=>{
+        const li = parseInt(layer.dataset.layer, 10);
+        layer.classList.toggle('active', li === activeIdx);
+      });
+
+      // 5) Dots de progression
+      storyDots.forEach(dot=>{
+        const di = parseInt(dot.dataset.i, 10);
+        dot.classList.toggle('active', di === activeIdx);
+      });
+    }
+
+    // 6) Transitions douces entre scènes (effet "vidéo") :
+    //    chaque scène est placée en fonction de sa distance à l'active
+    storyScenes.forEach((scene, i)=>{
+      const distance = continuous - i; // positif si scène passée, négatif si à venir
+      // Opacité : 1 au centre (distance=0), 0 quand |distance| >= 1
+      const opacity = clamp(1 - Math.abs(distance) * 1.6, 0, 1);
+      // Translation Y : effet de "glissement" entre scènes
+      const ty = distance * -60;
+      // Translation X : effet de "poussée"
+      const tx = distance * -30;
+      // Scale : léger zoom sur scène active
+      const scale = clamp(1 - Math.abs(distance) * 0.06, 0.94, 1);
+      scene.style.opacity = String(opacity);
+      scene.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      scene.classList.toggle('active', i === activeIdx);
+    });
+  }
+
+  function storyTick(){
+    if(!storyTicking){ requestAnimationFrame(applyStory); storyTicking = true; }
+  }
+
+  if(storyEl){
+    window.addEventListener('scroll', storyTick, { passive:true });
+    window.addEventListener('resize', storyTick);
+    // État initial
+    applyStory();
+
+    // Permettre de cliquer sur les dots pour "sauter" à une scène
+    storyDots.forEach(dot=>{
+      dot.addEventListener('click', ()=>{
+        const i = parseInt(dot.dataset.i, 10);
+        const target = storyEl.offsetTop + (i / (NUM_SCENES - 1)) * (storyEl.offsetHeight - window.innerHeight) + 8;
+        window.scrollTo({ top: target, behavior:'smooth' });
+      });
+    });
+  }
+
+  /* ============ TYPEWRITER (barre de recherche du mockup hero) ============ */
+  const phoneSearchText = document.getElementById('phoneSearchText');
+  if(phoneSearchText){
+    const phrases = ['Chercher une app...', 'Rechercher un jeu...', 'Trouver un outil...'];
+    let pi = 0, ci = 0, deleting = false;
+    function typeLoop(){
+      const current = phrases[pi];
+      ci += deleting ? -1 : 1;
+      phoneSearchText.textContent = current.slice(0, ci);
+      let delay = deleting ? 35 : 60;
+      if(!deleting && ci === current.length){ delay = 1400; deleting = true; }
+      else if(deleting && ci === 0){ deleting = false; pi = (pi+1) % phrases.length; delay = 400; }
+      setTimeout(typeLoop, delay);
+    }
+    typeLoop();
+  }
+
   const grid = document.getElementById('grid');
   const emptyState = document.getElementById('empty');
   const searchInput = document.getElementById('searchInput');
   const pills = document.querySelectorAll('.pill');
   let activeFilter = 'all';
+  let gridRevealed = false;
+
+  // 4) Reveal générique au scroll pour les blocs marqués .reveal
+  const revealTargets = document.querySelectorAll('.reveal');
+  if(revealTargets.length){
+    const revealObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting) return;
+        const el = entry.target;
+        const dir = el.dataset.anime || 'up';
+        const fromX = dir==='left' ? -64 : dir==='right' ? 64 : 0;
+        const fromY = dir==='up' ? 56 : 0;
+        if(window.anime){
+          anime({
+            targets: el,
+            opacity: [0,1],
+            translateX: [fromX,0],
+            translateY: [fromY,0],
+            duration: 750,
+            easing: 'easeOutCubic'
+          });
+        } else {
+          el.style.opacity = 1;
+          el.style.transform = 'none';
+        }
+        revealObserver.unobserve(el);
+      });
+    }, { threshold:0.2, rootMargin:'0px 0px -60px 0px' });
+    revealTargets.forEach(el=>revealObserver.observe(el));
+  }
+
+  function animateCards(){
+    const cards = grid.querySelectorAll('.card');
+    if(!cards.length) return;
+    if(window.anime){
+      anime({
+        targets: cards,
+        opacity: [0,1],
+        translateY: [36,0],
+        scale: [0.96,1],
+        duration: 620,
+        delay: anime.stagger(55),
+        easing: 'easeOutCubic'
+      });
+    } else {
+      cards.forEach(c=>{ c.style.opacity = 1; c.style.transform = 'none'; });
+    }
+  }
+
+  const gridObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && !gridRevealed){
+        gridRevealed = true;
+        animateCards();
+        gridObserver.disconnect();
+      }
+    });
+  }, { threshold:0.15 });
+  gridObserver.observe(grid);
 
   function render(){
     const q = searchInput.value.trim().toLowerCase();
@@ -474,7 +1352,7 @@
       card.className = 'card';
       card.innerHTML = `
         <div class="card-top">
-          <div class="icon" style="background:${a.color}">${a.logo ? `<img src="${a.logo}" style="width:100%;height:100%;border-radius:20px;object-fit:cover;" alt="Logo" />` : a.icon}</div>
+          <div class="icon" style="background:${a.color}">${a.logo ? `<img src="${a.logo}" style="width:100%;height:100%;border-radius:20px;object-fit:cover;" alt="Logo" />` : (a.icon || '')}</div>
           <div>
             <h3>${a.name}</h3>
             <span class="tag">${a.tagLabel}</span>
@@ -492,6 +1370,8 @@
       `;
       grid.appendChild(card);
     });
+
+    if(gridRevealed){ animateCards(); }
   }
 
   pills.forEach(p=>{
@@ -504,7 +1384,6 @@
   });
   searchInput.addEventListener('input', render);
 
-  // toast + download handling (delegated, works for re-rendered cards)
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
   grid.addEventListener('click', (e)=>{
@@ -512,16 +1391,14 @@
     if(!btn) return;
     toastText.textContent = `${btn.dataset.name} — téléchargement lancé`;
     toast.classList.add('show');
-    // Simulate download if url exists
     if(btn.dataset.url && btn.dataset.url !== '#') {
-      setTimeout(() => {
-        window.location.href = btn.dataset.url;
-      }, 500);
+      setTimeout(() => { window.location.href = btn.dataset.url; }, 500);
     }
     setTimeout(()=> toast.classList.remove('show'), 2400);
   });
 
   render();
+  playHeroIntro();
 </script>
 
 </body>

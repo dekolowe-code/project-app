@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme.dart';
 import '../../core/constants.dart';
-import '../../providers/auth_provider.dart' show isDeepLinkLaunch;
+import '../../providers/auth_provider.dart' show passwordRecoveryProvider;
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -70,20 +70,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final prefs = await SharedPreferences.getInstance();
     final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
 
-    // App launched by a deep link (email confirmation) —
-    // SupabaseAuth is processing it asynchronously.
-    // Wait for the new session before navigating.
-    if (isDeepLinkLaunch) {
-      try {
-        await Supabase.instance.client.auth.onAuthStateChange.firstWhere(
-          (authState) => authState.event == AuthChangeEvent.signedIn &&
-              authState.session != null,
-        ).timeout(const Duration(seconds: 8));
-        if (mounted) context.go(RoutePaths.welcomeBack);
-      } catch (_) {
-        // Deep link timed out or failed — fall through to normal check
+    // If the app is in password recovery mode, navigate to reset password.
+    if (ref.read(passwordRecoveryProvider)) {
+      if (mounted) {
+        context.go(RoutePaths.resetPassword);
       }
-      if (!mounted) return;
+      return;
     }
 
     // Normal navigation decision

@@ -2,7 +2,7 @@ const apps = [
   {
     id: "biblio-haiti",
     name: "Biblio-Haïti",
-    logo: "asset/screenshot/biblio-haiti/logo.png", 
+    logo: "asset/biblioHaiti-logo.png", 
     color: "transparent",
     cat: "education", tagLabel: "Éducation",
     desc: "Votre bibliothèque numérique pour la littérature haïtienne et la connaissance. Explorez des milliers de livres, participez à des quiz interactifs et améliorez vos habitudes de lecture avec un suivi quotidien. Emportez toute la culture haïtienne dans votre poche !",

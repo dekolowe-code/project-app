@@ -255,7 +255,7 @@ class BookDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _handleReadBook(BuildContext context, WidgetRef ref, Book book) async {
-    if (book.fileUrl == null || book.fileUrl!.isEmpty) {
+    if ((book.fileUrl == null || book.fileUrl!.isEmpty) && (book.externalUrl == null || book.externalUrl!.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Aucun fichier disponible pour ce livre'),
