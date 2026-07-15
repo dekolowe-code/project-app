@@ -19,6 +19,7 @@ void main() async {
   await dotenv.load(fileName: ".env");
 
   if (!kIsWeb) {
+    
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
